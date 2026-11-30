@@ -13,7 +13,7 @@ function respond (int $status, $data= null) : void
 {
     http_response_code($status);
     if ($data !== null){
-        echo json_decode($data);
+        echo json_encode($data);
     } //end if
     exit;
 }// end function
@@ -41,7 +41,7 @@ function formatProduct($row) {
 
 function findProduct($pdo, $id) {
     $stmt = $pdo->prepare("SELECT * FROM products WHERE id = ?");
-    $stmt->excute([$id]);
+    $stmt->execute([$id]);
     $row= $stmt-> fetch();
 
     if(!$row) return null;
@@ -104,11 +104,9 @@ try {
         }
 
         $rows = $pdo->query("SELECT * FROM products ORDER BY id")->fetchAll();
-        $products = [];
-        foreach ($rows as $row) {
-            $products[] = formatProduct($row);
-        }
-        respond(200, $products);
+       $products = array_map('formatProduct', $rows);
+respond(200, $products);
+
 
     } elseif ($method === 'POST') {
 
